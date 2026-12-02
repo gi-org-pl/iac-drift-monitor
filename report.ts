@@ -19,12 +19,13 @@ export type Problem =
   | { kind: 'stale'; hours: number }
   | { kind: 'failed'; conclusion: string; finishedAt: string };
 
-const dateFormat = new Intl.DateTimeFormat('pl', {
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
-  month: '2-digit',
+  month: 'short',
   hour: '2-digit',
   minute: '2-digit',
   timeZone: 'Europe/Warsaw',
+  timeZoneName: 'short',
 });
 
 export function findProblems(check: DriftCheck, now: Date): Problem[] {
@@ -61,21 +62,27 @@ export function findProblems(check: DriftCheck, now: Date): Problem[] {
 function describe(problem: Problem): string {
   switch (problem.kind) {
     case 'disabled':
-      return `workflow drift jest wyłączony (\`${problem.state}\`)`;
+      return `workflow disabled (\`${problem.state}\`)`;
     case 'never-ran':
-      return 'drift check nie zakończył się jeszcze ani razu';
+      return 'no completed runs';
     case 'stale':
-      return `brak drift checku od ${problem.hours} h`;
-    case 'failed':
-      return `ostatni drift check nie przeszedł (\`${problem.conclusion}\`, ${dateFormat.format(new Date(problem.finishedAt))})`;
+      return `no run in ${problem.hours} h`;
+    case 'failed': {
+      const result =
+        problem.conclusion === 'failure'
+          ? 'failed'
+          : `\`${problem.conclusion}\``;
+
+      return `last run ${result} (${dateFormat.format(new Date(problem.finishedAt))})`;
+    }
   }
 }
 
 function formatLine(check: DriftCheck, problems: Problem[]): string {
   const reasons = problems.map(describe).join('; ');
   const link = check.latestRun
-    ? `[szczegóły](${check.latestRun.url})`
-    : `[workflow](${check.workflowUrl})`;
+    ? `[View run](${check.latestRun.url})`
+    : `[View workflow](${check.workflowUrl})`;
 
   return `- **${check.repository}**: ${reasons} · ${link}`;
 }
@@ -91,12 +98,11 @@ export function formatReport(checks: DriftCheck[], now: Date): string | null {
   }
 
   const total = checks.length;
-  const noun = total === 1 ? 'repozytorium' : 'repozytoriów';
+  const noun = total === 1 ? 'repository' : 'repositories';
 
   return [
-    `⚠️ **Drift check IaC wymaga uwagi** (${findings.length} z ${total} ${noun})`,
+    `⚠️ **IaC drift check: issues in ${findings.length} of ${total} ${noun}**`,
     ...findings.map(({ check, problems }) => formatLine(check, problems)),
-    '',
-    'Nieudany drift check oznacza zmianę zrobioną poza OpenTofu albo błąd samego checku. Szczegóły są w logach przebiegu.',
+    '_A failed run means either a change made outside OpenTofu or an error in the check itself._',
   ].join('\n');
 }
