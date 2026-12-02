@@ -1,3 +1,5 @@
+![iac-drift-monitor header](.github/image/header.png)
+
 # iac-drift-monitor
 
 Every morning, this script posts a Discord message when one of the nightly OpenTofu drift checks in the `gi-org-pl`
