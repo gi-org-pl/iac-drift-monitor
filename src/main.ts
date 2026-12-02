@@ -1,8 +1,9 @@
-import { createGitHub } from './github.ts';
-import { formatReport, type DriftCheck } from './report.ts';
+import { sendToDiscord } from './infra/discord/discord.client.ts';
+import { createGitHub } from './infra/github/github.client.ts';
+import { formatReport } from './service/drift-report/drift-report.service.ts';
+import type { DriftCheck } from './types/drift-check.ts';
 
 const DRIFT_WORKFLOW_PATH = /^\.github\/workflows\/drift\.ya?ml$/;
-const SUPPRESS_EMBEDS = 1 << 2;
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -12,24 +13,6 @@ function requireEnv(name: string): string {
   }
 
   return value;
-}
-
-async function sendToDiscord(webhookUrl: string, content: string) {
-  const response = await fetch(webhookUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      content,
-      allowed_mentions: { parse: [] },
-      flags: SUPPRESS_EMBEDS,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Discord webhook returned ${response.status}: ${await response.text()}`,
-    );
-  }
 }
 
 const dryRun = process.argv.includes('--dry-run');

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import type { DriftCheck } from '../../types/drift-check.ts';
 import {
   STALE_AFTER_HOURS,
   findProblems,
   formatReport,
-  type DriftCheck,
-} from './report.ts';
+} from './drift-report.service.ts';
 
 const now = new Date('2026-12-01T07:00:00Z');
 
