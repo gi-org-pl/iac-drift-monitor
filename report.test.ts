@@ -131,18 +131,30 @@ describe('formatReport', () => {
     assert.equal(
       report,
       [
-        '⚠️ **Drift check IaC wymaga uwagi** (2 z 3 repozytoriów)',
-        '- **cloudflare-iac**: drift check nie zakończył się jeszcze ani razu · [workflow](https://github.com/gi-org-pl/cloudflare-iac/actions/workflows/drift.yaml)',
-        '- **github-iac**: ostatni drift check nie przeszedł (`failure`, 01.12, 04:35) · [szczegóły](https://github.com/gi-org-pl/github-iac/actions/runs/2)',
-        '',
-        'Nieudany drift check oznacza zmianę zrobioną poza OpenTofu albo błąd samego checku. Szczegóły są w logach przebiegu.',
+        '⚠️ **IaC drift check: issues in 2 of 3 repositories**',
+        '- **cloudflare-iac**: no completed runs · [View workflow](https://github.com/gi-org-pl/cloudflare-iac/actions/workflows/drift.yaml)',
+        '- **github-iac**: last run failed (01 Dec, 04:35 CET) · [View run](https://github.com/gi-org-pl/github-iac/actions/runs/2)',
+        '_A failed run means either a change made outside OpenTofu or an error in the check itself._',
       ].join('\n'),
     );
+  });
+
+  it('shows the conclusion of a run that ended without failing', () => {
+    const report = formatReport(
+      [
+        check({
+          latestRun: { ...check().latestRun!, conclusion: 'cancelled' },
+        }),
+      ],
+      now,
+    );
+
+    assert.match(report ?? '', /last run `cancelled` \(01 Dec, 04:59 CET\)/);
   });
 
   it('uses the singular noun for a single repository', () => {
     const report = formatReport([check({ latestRun: null })], now);
 
-    assert.match(report ?? '', /\(1 z 1 repozytorium\)/);
+    assert.match(report ?? '', /issues in 1 of 1 repository\*\*/);
   });
 });
