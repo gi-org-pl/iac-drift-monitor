@@ -1,23 +1,6 @@
+import type { DriftCheck, Problem } from '../../types/drift-check.ts';
+
 export const STALE_AFTER_HOURS = 36;
-
-export interface DriftRun {
-  url: string;
-  conclusion: string | null;
-  finishedAt: string;
-}
-
-export interface DriftCheck {
-  repository: string;
-  workflowUrl: string;
-  workflowState: string;
-  latestRun: DriftRun | null;
-}
-
-export type Problem =
-  | { kind: 'disabled'; state: string }
-  | { kind: 'never-ran' }
-  | { kind: 'stale'; hours: number }
-  | { kind: 'failed'; conclusion: string; finishedAt: string };
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',

@@ -7,12 +7,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node index.ts",
-    "dry-run": "node index.ts --dry-run",
-    "test": "node --test report.test.ts",
+    "start": "node src/main.ts",
+    "dry-run": "node src/main.ts --dry-run",
+    "test": "node --test 'src/**/*.spec.ts'",
     "typecheck": "tsc",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "prettier --check .",
+    "format:fix": "prettier --write ."
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

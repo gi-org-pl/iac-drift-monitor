@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 24
       - name: 'Report failed drift checks to Discord'
-        run: 'node index.ts'
+        run: 'node src/main.ts'
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
