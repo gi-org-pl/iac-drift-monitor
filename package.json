@@ -1,0 +1,22 @@
+{
+  "name": "iac-drift-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node index.ts",
+    "dry-run": "node index.ts --dry-run",
+    "test": "node --test report.test.ts",
+    "typecheck": "tsc",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
+}
