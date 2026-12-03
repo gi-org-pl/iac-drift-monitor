@@ -1,3 +1,4 @@
+import { WATCHERS } from './config/watchers.ts';
 import { sendToDiscord } from './infra/discord/discord.client.ts';
 import { createGitHub } from './infra/github/github.client.ts';
 import { formatReport } from './service/drift-report/drift-report.service.ts';
@@ -68,12 +69,11 @@ if (checks.length === 0) {
   );
 }
 
-const report = formatReport(checks, new Date());
+const mentionUserIds = WATCHERS.map(({ discordUserId }) => discordUserId);
+const report = formatReport(checks, new Date(), mentionUserIds);
 
-if (!report) {
-  console.log('Every drift check passed.');
-} else if (webhookUrl) {
-  await sendToDiscord(webhookUrl, report);
+if (webhookUrl) {
+  await sendToDiscord(webhookUrl, report, mentionUserIds);
   console.log('Report sent to Discord.');
 } else {
   console.log(report);
