@@ -8,6 +8,7 @@ import {
 } from './drift-report.service.ts';
 
 const now = new Date('2026-12-01T07:00:00Z');
+const mentionUserIds = ['1180928122535817350', '1180928122535817351'];
 
 function check(overrides: Partial<DriftCheck> = {}): DriftCheck {
   return {
@@ -102,8 +103,22 @@ describe('findProblems', () => {
 });
 
 describe('formatReport', () => {
-  it('returns null when every drift check is fine', () => {
-    assert.equal(formatReport([check()], now), null);
+  it('reports a pass without mentions when every drift check is fine', () => {
+    assert.equal(
+      formatReport(
+        [check(), check({ repository: 'github-iac' })],
+        now,
+        mentionUserIds,
+      ),
+      '✅ **IaC drift check passed: no drift in 2 repositories**',
+    );
+  });
+
+  it('uses the singular noun in a pass for a single repository', () => {
+    assert.equal(
+      formatReport([check()], now, mentionUserIds),
+      '✅ **IaC drift check passed: no drift in 1 repository**',
+    );
   });
 
   it('lists only the repositories with problems, sorted by name', () => {
@@ -126,6 +141,7 @@ describe('formatReport', () => {
         }),
       ],
       now,
+      mentionUserIds,
     );
 
     assert.equal(
@@ -135,8 +151,16 @@ describe('formatReport', () => {
         '- **cloudflare-iac**: no completed runs · [View workflow](https://github.com/gi-org-pl/cloudflare-iac/actions/workflows/drift.yaml)',
         '- **github-iac**: last run failed (01 Dec, 04:35 CET) · [View run](https://github.com/gi-org-pl/github-iac/actions/runs/2)',
         '_A failed run means either a change made outside OpenTofu or an error in the check itself._',
+        '<@1180928122535817350> <@1180928122535817351>',
       ].join('\n'),
     );
+  });
+
+  it('leaves out the mention line when nobody is listed', () => {
+    const report = formatReport([check({ latestRun: null })], now, []);
+
+    assert.doesNotMatch(report, /<@/);
+    assert.match(report, /the check itself\._$/);
   });
 
   it('shows the conclusion of a run that ended without failing', () => {
@@ -147,14 +171,19 @@ describe('formatReport', () => {
         }),
       ],
       now,
+      mentionUserIds,
     );
 
-    assert.match(report ?? '', /last run `cancelled` \(01 Dec, 04:59 CET\)/);
+    assert.match(report, /last run `cancelled` \(01 Dec, 04:59 CET\)/);
   });
 
   it('uses the singular noun for a single repository', () => {
-    const report = formatReport([check({ latestRun: null })], now);
+    const report = formatReport(
+      [check({ latestRun: null })],
+      now,
+      mentionUserIds,
+    );
 
-    assert.match(report ?? '', /issues in 1 of 1 repository\*\*/);
+    assert.match(report, /issues in 1 of 1 repository\*\*/);
   });
 });
