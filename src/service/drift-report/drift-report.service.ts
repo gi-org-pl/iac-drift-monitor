@@ -70,22 +70,29 @@ function formatLine(check: DriftCheck, problems: Problem[]): string {
   return `- **${check.repository}**: ${reasons} · ${link}`;
 }
 
-export function formatReport(checks: DriftCheck[], now: Date): string | null {
+export function formatReport(
+  checks: DriftCheck[],
+  now: Date,
+  mentionUserIds: readonly string[],
+): string {
   const findings = checks
     .map((check) => ({ check, problems: findProblems(check, now) }))
     .filter(({ problems }) => problems.length > 0)
     .sort((a, b) => a.check.repository.localeCompare(b.check.repository));
 
-  if (findings.length === 0) {
-    return null;
-  }
-
   const total = checks.length;
   const noun = total === 1 ? 'repository' : 'repositories';
+
+  if (findings.length === 0) {
+    return `✅ **IaC drift check passed: no drift in ${total} ${noun}**`;
+  }
+
+  const mentions = mentionUserIds.map((id) => `<@${id}>`).join(' ');
 
   return [
     `⚠️ **IaC drift check: issues in ${findings.length} of ${total} ${noun}**`,
     ...findings.map(({ check, problems }) => formatLine(check, problems)),
     '_A failed run means either a change made outside OpenTofu or an error in the check itself._',
+    ...(mentions ? [mentions] : []),
   ].join('\n');
 }
