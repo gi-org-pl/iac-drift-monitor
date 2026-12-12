@@ -43,10 +43,6 @@ for (const repository of repositories) {
     repository.default_branch,
   );
 
-  console.log(
-    `${repository.name}: workflow ${workflow.state}, latest run ${run ? `${run.conclusion} at ${run.updated_at}` : 'none'}`,
-  );
-
   checks.push({
     repository: repository.name,
     workflowUrl: workflow.html_url,
