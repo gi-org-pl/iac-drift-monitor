@@ -1,6 +1,6 @@
 {
   "name": "iac-drift-monitor",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "typescript": "^7.0.2"
   }
 }
